@@ -23,7 +23,7 @@ Copy it → `META_CAPI_ACCESS_TOKEN`.
 
 ## Step 4. Vercel (15 minutes)
 1. vercel.com, sign up with GitHub, **Add New, Project**, import `agencyescom/html-starter`.
-2. **Root Directory**: `panther-funnel`. Framework preset: Next.js.
+2. **Root Directory**: leave empty (the funnel is the repo root). Framework preset: Next.js.
 3. Open **Environment Variables** before the first deploy and add:
 
 | Name | Value |
