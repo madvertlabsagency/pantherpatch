@@ -1,0 +1,23 @@
+{
+  "clientName": "Panther Patch",
+  "funnelUrl": "https://quote.pantherpatch.com/",
+  "funnelHost": "quote.pantherpatch.com",
+  "crmUrl": "https://crm.madvertlabs.com/patches",
+  "crmHost": "crm.madvertlabs.com",
+  "clientEmail": "hello@pantherpatch.com",
+  "whatsapp": "+1 847 350 9880",
+  "sample": {
+    "patchType": "Embroidered",
+    "quantity": "100 to 249",
+    "width": "3.5",
+    "height": "3.5",
+    "backing": "Iron on",
+    "deadline": "Within 1 month",
+    "notes": "SAMPLE LEAD for your onboarding guide. Black and white please.",
+    "firstName": "Sample",
+    "lastName": "Customer",
+    "business": "Sample Co (sample)",
+    "email": "sample@example.com",
+    "phone": "2025550143"
+  }
+}
