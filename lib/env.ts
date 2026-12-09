@@ -61,7 +61,7 @@ export const env = {
   fromEmail: () => opt('ALERT_FROM_EMAIL', 'Panther Patch <quotes@pantherpatch.com>'),
   alertEmails: () => opt('ADMIN_ALERT_EMAILS').split(',').map((s) => s.trim()).filter(Boolean),
   whatsappProvider: () => choice('WHATSAPP_PROVIDER', 'meta') as 'ghl' | 'meta',
-  whatsappBusinessNumber: () => opt('NEXT_PUBLIC_WHATSAPP_NUMBER', process.env.NEXT_PUBLIC_BUSINESS_PHONE || '18473509880').replace(/\D/g, ''),
+  whatsappBusinessNumber: () => opt('NEXT_PUBLIC_WHATSAPP_NUMBER', process.env.NEXT_PUBLIC_BUSINESS_PHONE || '18479120605').replace(/\D/g, ''),
   waPhoneNumberId: () => opt('WHATSAPP_PHONE_NUMBER_ID'),
   waAccessToken: () => opt('WHATSAPP_ACCESS_TOKEN'),
   waVerifyToken: () => opt('WHATSAPP_WEBHOOK_VERIFY_TOKEN'),

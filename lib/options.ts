@@ -52,8 +52,8 @@ export const BUSINESS = {
   nameUpper: 'PANTHER PATCH',
   tagline: 'Factory direct custom patches',
   codePrefix: 'PNT', // quote codes look like PNT-482913
-  phoneDisplay: process.env.NEXT_PUBLIC_BUSINESS_PHONE_DISPLAY || '(847) 350-9880',
-  phoneTel: (process.env.NEXT_PUBLIC_BUSINESS_PHONE || '18473509880').replace(/\D/g, ''), // also the WhatsApp number
+  phoneDisplay: process.env.NEXT_PUBLIC_BUSINESS_PHONE_DISPLAY || '(847) 912-0605',
+  phoneTel: (process.env.NEXT_PUBLIC_BUSINESS_PHONE || '18479120605').replace(/\D/g, ''), // also the WhatsApp number
   email: process.env.NEXT_PUBLIC_BUSINESS_EMAIL || 'hello@pantherpatch.com',
   website: 'https://www.pantherpatch.com',
   websiteLabel: 'pantherpatch.com',
