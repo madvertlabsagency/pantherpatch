@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/track-client';
 import { fe } from '@/lib/funnel-client';
 import { BUSINESS } from '@/lib/options';
@@ -196,6 +196,48 @@ export function StickyCta() {
         Get my free quote
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </a>
+    </div>
+  );
+}
+
+// Short silent clips of real orders. A clip plays only while it is on screen and loads nothing before that.
+// Visitors who ask for reduced motion get still posters with play controls instead.
+export type Reel = { src: string; poster: string; type: string; name: string };
+export function OrderReels({ reels }: { reels: Reel[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setStill(reduce);
+    if (reduce || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) {
+            v.muted = true;
+            v.play().catch(() => {});
+          } else v.pause();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    root.querySelectorAll('video').forEach((v) => io.observe(v));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="pp-reels" ref={ref}>
+      {reels.map((r) => (
+        <figure className="pp-reel" key={r.src}>
+          <video src={r.src} poster={r.poster} muted loop playsInline preload="none" controls={still} width={480} height={854} aria-label={`${r.type} patch for ${r.name}, a real order`} />
+          <figcaption>
+            <strong>{r.type}</strong>
+            <span>{r.name}</span>
+          </figcaption>
+        </figure>
+      ))}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import QuoteForm from './components/QuoteForm';
 import FunnelTracker from './components/FunnelTracker';
-import { HeroQuiz, PickTypeLink, StickyCta, UploadCta, ViewContentObserver } from './components/Interactive';
+import { HeroQuiz, OrderReels, PickTypeLink, StickyCta, UploadCta, ViewContentObserver } from './components/Interactive';
 import { BUSINESS, PATCH_TYPES } from '@/lib/options';
 import { withBase } from '@/lib/base';
 
@@ -81,6 +81,17 @@ const WORK: { src: string; label: string }[] = [
   { src: 'new-england-rescue', label: 'New England Rescue, UV PVC' },
   { src: 'parker-and-company', label: 'Parker & Company' },
   { src: 'daddy-o-hat-co', label: 'Daddy-O Hat Co' },
+];
+
+// Short clips cut from the client's own order videos (Drive: 31 Oct edited videos).
+const reel = (name: string) => ({ src: withBase(`/assets/reels/${name}.mp4`), poster: withBase(`/assets/reels/${name}.webp`) });
+const REELS = [
+  { ...reel('embroidered-veterans-day'), type: 'Embroidered', name: 'VFW Post 7108' },
+  { ...reel('woven-aoe'), type: 'Woven', name: 'AOE Professional Services' },
+  { ...reel('uv-pvc-charles-county'), type: 'UV PVC', name: "Charles County Sheriff's Office" },
+  { ...reel('embroidered-wildcard'), type: 'Embroidered', name: 'Wildcard' },
+  { ...reel('woven-dark-woods'), type: 'Woven', name: 'The Dark Woods' },
+  { ...reel('uv-pvc-map'), type: 'UV PVC', name: 'New England Rescue' },
 ];
 
 const STEPS: [string, string, string][] = [
@@ -200,6 +211,20 @@ export default function Page() {
                   <figcaption>{w.label}</figcaption>
                 </figure>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="pp-sec pp-reels-sec">
+          <div className="wrap">
+            <div className="pp-head light">
+              <span className="pp-eyebrow">Real orders on video</span>
+              <h2 className="hd pp-h2">See the detail up close</h2>
+              <p>Short clips of real customer orders. See the stitching, the colors and the edges before you order.</p>
+            </div>
+            <OrderReels reels={REELS} />
+            <div className="pp-reels-cta">
+              <a href="#quote" className="btn cta-main" data-cta="reels_quote">Get my free quote<Arrow /></a>
             </div>
           </div>
         </section>
