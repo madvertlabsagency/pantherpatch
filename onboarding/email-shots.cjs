@@ -19,7 +19,7 @@ const frame = (e) => `<!doctype html><html><head><meta charset="utf-8"><style>
   .body{padding:24px 26px 30px}
 </style></head><body><div class="mail"><div class="head">
   <p class="subj">${esc(e.subject)}</p>
-  <div class="meta"><div class="av">F</div><div><div><b style="color:#14182b">${esc(e.from.split('<')[0].trim())}</b> &lt;${esc(e.from.split('<')[1] || '')}</div><div>to ${esc(e.to)}</div></div></div>
+  <div class="meta"><div class="av">${esc(e.from.trim()[0])}</div><div><div><b style="color:#14182b">${esc(e.from.split('<')[0].trim())}</b> &lt;${esc(e.from.split('<')[1] || '')}</div><div>to ${esc(e.to)}</div></div></div>
   ${e.attachment ? `<div class="att"><b>PDF</b>${esc(e.attachment)}</div>` : ''}
 </div><div class="body">${e.html}</div></div></body></html>`;
 

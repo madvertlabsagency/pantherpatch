@@ -14,14 +14,14 @@ const wa = cfg.whatsapp.replace(/\D/g, '');
 const waLink = `https://wa.me/${wa}?text=${encodeURIComponent(waVerifyText(row.verify_code))}`;
 
 const emails = {
-  customer: { from: `${cfg.clientName} <quotes@pantherpatch.com>`, to: row.email, attachment: `American-Custom-Patch-Quote-${row.verify_code}.pdf`, ...customerEmail(row, waLink) },
+  customer: { from: `${cfg.clientName} <quotes@quote.pantherpatch.com>`, to: row.email, attachment: `Panther-Patch-Quote-${row.verify_code}.pdf`, ...customerEmail(row, waLink) },
   owner: {
-    from: `${cfg.clientName} <quotes@pantherpatch.com>`,
+    from: `${cfg.clientName} <quotes@quote.pantherpatch.com>`,
     to: cfg.clientEmail,
     attachment: '',
     ...ownerAlertEmail(row, { whatsapp: ownerWhatsAppLink(row), crm: `${cfg.crmUrl}/lead/${row.id}`, artwork: row.files.map((f) => ({ name: f.name, href: '#' })), pdf: '#' }),
   },
-  nudge: { from: `${cfg.clientName} <quotes@pantherpatch.com>`, to: row.email, attachment: '', ...nudgeEmail(row, waLink) },
+  nudge: { from: `${cfg.clientName} <quotes@quote.pantherpatch.com>`, to: row.email, attachment: '', ...nudgeEmail(row, waLink) },
 };
 fs.writeFileSync(path.join(dir, 'emails.json'), JSON.stringify(emails, null, 1));
 
