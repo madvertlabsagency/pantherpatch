@@ -9,6 +9,7 @@ import { env } from '@/lib/env';
 import { sendCapi } from '@/lib/capi';
 import { loadRow, processRequest } from '@/lib/service';
 import { forwardToCrm } from '@/lib/crm-forward';
+import { forwardToPartnerDesk } from '@/lib/partner-desk';
 import { alertAdmins } from '@/lib/email';
 import { logSubmit } from '@/lib/funnel/server';
 import { isQualified } from '@/lib/scoring';
@@ -145,7 +146,7 @@ export async function POST(req: Request) {
     await processRequest(id).catch((e) => console.error('processing failed, cron will retry', e));
     // Then into the shared Madvert Labs Patches CRM (crm.madvertlabs.com). A miss is retried by the cron.
     const fresh = await loadRow(id).catch(() => null);
-    if (fresh) await forwardToCrm(fresh);
+    if (fresh) await Promise.all([forwardToCrm(fresh), forwardToPartnerDesk(fresh)]);
   });
 
   return NextResponse.json({ id, code: saved.verify_code, grade, hasArtwork });

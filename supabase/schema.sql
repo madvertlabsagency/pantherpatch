@@ -272,3 +272,8 @@ grant usage on schema public to service_role;
 grant all privileges on all tables in schema public to service_role;
 grant all privileges on all sequences in schema public to service_role;
 grant execute on all functions in schema public to service_role;
+
+-- Panther Patch Partner Desk: a copy of every lead goes to Panther's own CRM (lib/partner-desk.ts).
+alter table quote_requests add column if not exists partner_forwarded_at timestamptz;
+alter table quote_requests add column if not exists partner_forward_error text;
+create index if not exists quote_requests_partner_pending_idx on quote_requests (created_at) where partner_forwarded_at is null;

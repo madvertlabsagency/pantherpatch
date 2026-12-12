@@ -33,6 +33,9 @@ export const env = {
   // CRM_INGEST_SECRET must match the same setting on the CRM project; without it nothing is sent.
   crmIngestUrl: () => opt('CRM_INGEST_URL', 'https://crm.madvertlabs.com/api/crm/ingest'),
   crmIngestSecret: () => opt('CRM_INGEST_SECRET'),
+  // Panther Patch Partner Desk: their own CRM gets a copy of every lead. Both must be set, server side only.
+  partnerDeskUrl: () => opt('PARTNER_DESK_URL'),
+  partnerDeskKey: () => opt('PARTNER_DESK_KEY'),
   artworkBucket: () => opt('SUPABASE_ARTWORK_BUCKET', 'rfq-artwork'),
   maxMb: () => Number(opt('ARTWORK_MAX_MB', '25')) || 25,
   linkSecret: () => req('ARTWORK_LINK_SECRET'),
