@@ -1,7 +1,7 @@
 {
   "clientName": "Panther Patch",
-  "funnelUrl": "https://quote.pantherpatch.com/",
-  "funnelHost": "quote.pantherpatch.com",
+  "funnelUrl": "https://quote.pantherpatchco.com/",
+  "funnelHost": "quote.pantherpatchco.com",
   "crmUrl": "https://crm.madvertlabs.com/patches",
   "crmHost": "crm.madvertlabs.com",
   "clientEmail": "hello@pantherpatch.com",

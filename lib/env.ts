@@ -12,7 +12,7 @@ const opt = (name: string, fallback = '') => (process.env[name] || '').trim().re
 const choice = (name: string, fallback = '') => opt(name, fallback).toLowerCase();
 
 export const env = {
-  // Public address of the funnel including the base path, e.g. https://quote.pantherpatch.com.
+  // Public address of the funnel including the base path, e.g. https://quote.pantherpatchco.com.
   // NEXT_PUBLIC_SITE_URL may be given with or without the base path.
   siteUrl: () => {
     const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -61,7 +61,7 @@ export const env = {
   capiTestCode: () => opt('META_TEST_EVENT_CODE'),
   turnstileSecret: () => opt('TURNSTILE_SECRET_KEY'),
   resendKey: () => opt('RESEND_API_KEY'),
-  fromEmail: () => opt('ALERT_FROM_EMAIL', 'Panther Patch <quotes@pantherpatch.com>'),
+  fromEmail: () => opt('ALERT_FROM_EMAIL', 'Panther Patch <quotes@quote.pantherpatchco.com>'),
   alertEmails: () => opt('ADMIN_ALERT_EMAILS').split(',').map((s) => s.trim()).filter(Boolean),
   whatsappProvider: () => choice('WHATSAPP_PROVIDER', 'meta') as 'ghl' | 'meta',
   whatsappBusinessNumber: () => opt('NEXT_PUBLIC_WHATSAPP_NUMBER', process.env.NEXT_PUBLIC_BUSINESS_PHONE || '18479120605').replace(/\D/g, ''),
