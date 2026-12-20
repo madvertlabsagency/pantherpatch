@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Script from 'next/script';
-import { ARTWORK_EXTENSIONS, BUSINESS, BACKINGS, CONTACT_METHODS, DEADLINES, PATCH_TYPES, QUANTITIES, extOf, formatDeadline } from '@/lib/options';
+import { ARTWORK_EXTENSIONS, BUSINESS, BACKINGS, CONTACT_METHODS, DEADLINES, PATCH_TYPES, extOf, formatDeadline } from '@/lib/options';
 import { getAttribution, track, uuid } from '@/lib/track-client';
 import { fe, flush, funnelIds, noteStep } from '@/lib/funnel-client';
 import { DIAL_CODES, joinPhone, toE164 } from '@/lib/phone';
@@ -19,6 +19,7 @@ type Form = {
   step: number;
   type: string;
   qty: string;
+  place: string;
   w: string;
   h: string;
   sizeUnsure: boolean;
@@ -40,7 +41,7 @@ type Form = {
 };
 
 const EMPTY: Form = {
-  step: 1, type: '', qty: '', w: '', h: '', sizeUnsure: false, backing: '', noArt: false, deadline: '', date: '', notes: '',
+  step: 1, type: '', qty: '', place: '', w: '', h: '', sizeUnsure: false, backing: '', noArt: false, deadline: '', date: '', notes: '',
   first: '', last: '', biz: '', email: '', phone: '', cc: '+1', contact: '', consent: false, folder: '', eventId: '',
 };
 
@@ -54,6 +55,7 @@ declare global {
 }
 
 // Panther Patch form: step names shown above the card, and a short tag on each patch tile.
+const PLACEMENTS = ['Jacket', 'Cap / Hat', 'Shirt / Polo', 'Hoodie', 'Vest', 'Bag / Backpack', 'Uniform'];
 const STEP_NAMES = ['Patch', 'Quantity', 'Size', 'Backing', 'Artwork', 'Timeline', 'Contact'];
 const TILE_TAGS: Record<string, string> = { emb: 'Classic', wov: 'Fine detail', pvc: 'Waterproof', uvp: 'Full color', che: 'Varsity', sub: 'Printed', lea: 'Premium', uns: 'We help' };
 
@@ -78,7 +80,7 @@ export default function QuoteForm() {
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
-      if (saved?.f) setF({ ...EMPTY, ...saved.f });
+      if (saved?.f) setF({ ...EMPTY, ...saved.f, qty: /^\d+$/.test(saved.f.qty || '') ? saved.f.qty : '' });
       if (Array.isArray(saved?.files)) setFiles(saved.files.filter((x: FileItem) => x.state === 'done'));
     } catch {
       /* ignore */
@@ -279,7 +281,11 @@ export default function QuoteForm() {
 
   function validate(step: number): [string, string] {
     if (step === 1 && !f.type) return ['Choose a product to continue. Pick Not sure if you want a recommendation.', 'type'];
-    if (step === 2 && !f.qty) return ['Choose how many patches you need. Not sure yet is fine too.', 'qty'];
+    if (step === 2) {
+      if (!/^\d+$/.test(f.qty.trim())) return ['Type how many patches you need, for example 100.', 'qty'];
+      if (Number(f.qty) < 25) return ['The minimum is 25 pieces per design.', 'qty'];
+      if (!f.place.trim()) return ['Tell us where the patch will go, for example jacket or cap.', 'place'];
+    }
     if (step === 3 && !f.sizeUnsure && (!(parseFloat(f.w) > 0) || !(parseFloat(f.h) > 0))) return ["Enter a width and height in inches, or tick I'm not sure yet.", 'w'];
     if (step === 4 && !f.backing) return ['Choose a backing, or pick Not sure.', 'backing'];
     if (step === 5) {
@@ -309,7 +315,7 @@ export default function QuoteForm() {
 
   function stepAnswer(step: number): Record<string, unknown> {
     if (step === 1) return { patch_type: f.type };
-    if (step === 2) return { quantity: f.qty };
+    if (step === 2) return { quantity: f.qty, placement: f.place };
     if (step === 3) return { size_unsure: f.sizeUnsure };
     if (step === 4) return { backing: f.backing };
     if (step === 5) return { files: files.filter((x) => x.state === 'done').length, no_artwork: f.noArt };
@@ -362,7 +368,8 @@ export default function QuoteForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           patchType: f.type,
-          quantity: f.qty,
+          quantity: f.qty.trim(),
+          placement: f.place.trim(),
           width: f.w,
           height: f.h,
           sizeUnsure: f.sizeUnsure,
@@ -415,7 +422,8 @@ export default function QuoteForm() {
   function summary(done = false) {
     const out: { k: string; v: string }[] = [];
     if (f.type) out.push({ k: 'Patch type', v: f.type });
-    if (f.qty) out.push({ k: 'Quantity', v: f.qty });
+    if (f.qty) out.push({ k: 'Quantity', v: `${f.qty} pcs` });
+    if (f.place) out.push({ k: 'Placement', v: f.place });
     if (f.sizeUnsure) out.push({ k: 'Size', v: 'Recommend for me' });
     else if (f.w && f.h) out.push({ k: 'Size', v: `${f.w} x ${f.h} in` });
     if (f.backing) out.push({ k: 'Backing', v: f.backing });
@@ -432,7 +440,7 @@ export default function QuoteForm() {
   const inv = (k: string) => (errField === k ? { 'aria-invalid': true as const, 'aria-describedby': 'q-err' } : {});
 
   // Plain render helper (not a component) so buttons keep focus across re-renders.
-  const opt = (field: 'qty' | 'backing' | 'deadline' | 'contact', label: string, desc?: string) => (
+  const opt = (field: 'backing' | 'deadline' | 'contact', label: string, desc?: string) => (
     <button key={label} type="button" className="opt" aria-pressed={f[field] === label} onClick={() => set(field, label)}>
       {desc ? <strong style={{ fontSize: 16 }}>{label}</strong> : label}
       {desc && <span className="desc">{desc}</span>}
@@ -490,9 +498,21 @@ export default function QuoteForm() {
           <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
             <legend className="hd h3">How many patches do you need?</legend>
             <p className="hint">The minimum is 25 pieces per design. 50 or more gets better value pricing, and 500 is the best value.</p>
+            <label className="fld">
+              Quantity (pieces)
+              <input className="inp" style={{ width: 200, fontSize: 18 }} type="number" min="25" step="1" inputMode="numeric" placeholder="e.g. 100" value={f.qty} onChange={(e) => set('qty', e.target.value.replace(/\D/g, ''))} {...inv('qty')} />
+            </label>
+            <h3 className="hd h3" style={{ marginTop: 22 }}>Where will the patch go?</h3>
+            <p className="hint">Tap one or type your own.</p>
             <div className="ogrid qty-grid">
-              {QUANTITIES.map((q) => opt('qty', q))}
+              {PLACEMENTS.map((p) => (
+                <button key={p} type="button" className="opt" aria-pressed={f.place === p} onClick={() => set('place', p)}>{p}</button>
+              ))}
             </div>
+            <label className="fld" style={{ marginTop: 12 }}>
+              Placement
+              <input className="inp" maxLength={200} placeholder="e.g. left chest of a work jacket" value={f.place} onChange={(e) => set('place', e.target.value)} {...inv('place')} />
+            </label>
           </fieldset>
         )}
 

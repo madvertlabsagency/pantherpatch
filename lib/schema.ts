@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BACKINGS, CONTACT_METHODS, DEADLINES, PATCH_TYPES, QUANTITIES } from './options';
+import { BACKINGS, CONTACT_METHODS, DEADLINES, PATCH_TYPES } from './options';
 
 const label = <T extends readonly { label: string }[]>(arr: T) => arr.map((o) => o.label) as [string, ...string[]];
 
@@ -32,7 +32,8 @@ export const trackingSchema = z.object({
 export const submissionSchema = z
   .object({
     patchType: z.enum(label(PATCH_TYPES)),
-    quantity: z.enum(QUANTITIES as unknown as [string, ...string[]]),
+    quantity: z.string().trim().regex(/^\d{1,7}$/, 'Enter how many patches you need as a number.').refine((v) => Number(v) >= 25, 'The minimum is 25 pieces per design.'),
+    placement: z.string().trim().min(1, 'Tell us where the patch will go.').max(200),
     width: z.string().max(10).optional().default(''),
     height: z.string().max(10).optional().default(''),
     sizeUnsure: z.boolean(),

@@ -61,6 +61,19 @@ const QTY_FLOOR: Record<string, number> = {
   '1,000+': 1000,
 };
 
+// The form now asks for an exact number. Map it to the bracket the point values use.
+export function qtyBracket(q: string): string {
+  const n = Number(String(q).replace(/[,\s]/g, ''));
+  if (!Number.isFinite(n) || n <= 0 || !/\d/.test(q)) return q;
+  if (n >= 1000) return '1,000+';
+  if (n >= 500) return '500 to 999';
+  if (n >= 250) return '250 to 499';
+  if (n >= 100) return '100 to 249';
+  if (n >= 50) return '50 to 99';
+  if (n >= 25) return '25 to 49';
+  return '10 to 24';
+}
+
 export function isRush(deadline: string, deadlineDate: string | undefined, now: Date): boolean {
   if (deadline === 'ASAP' || deadline === 'Within 2 weeks') return true;
   if (deadline === 'Specific deadline' && deadlineDate) {
@@ -74,7 +87,8 @@ export function isRush(deadline: string, deadlineDate: string | undefined, now: 
 export function scoreLead(input: ScoreInput): { score: number; grade: Grade; tags: string[] } {
   const now = input.now ?? new Date();
   const r = SCORE_RULES;
-  let score = r.quantity[input.quantity] ?? 0;
+  const bracket = qtyBracket(input.quantity);
+  let score = r.quantity[bracket] ?? 0;
   if (input.hasArtwork) score += r.artwork;
   const rush = isRush(input.deadline, input.deadlineDate, now);
   if (rush) score += r.rush;
@@ -90,7 +104,7 @@ export function scoreLead(input: ScoreInput): { score: number; grade: Grade; tag
   const tags: string[] = [];
   if (grade === 'High' || grade === 'Very high') tags.push(TAGS.highIntent);
   tags.push(input.hasArtwork ? TAGS.artwork : TAGS.noArtwork);
-  const floor = QTY_FLOOR[input.quantity] ?? 0;
+  const floor = QTY_FLOOR[bracket] ?? 0;
   if (floor >= 250) tags.push(TAGS.q250);
   if (floor >= 500) tags.push(TAGS.q500);
   if (floor >= 1000) tags.push(TAGS.q1000);

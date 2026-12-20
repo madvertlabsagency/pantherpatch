@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreLead, isRush, TAGS } from '@/lib/scoring';
+import { scoreLead, isRush, TAGS, qtyBracket } from '@/lib/scoring';
 
 const now = new Date('2026-10-11T12:00:00Z');
 
@@ -28,5 +28,17 @@ describe('scoreLead', () => {
     expect(isRush('Specific deadline', '2026-12-20', now)).toBe(false);
     expect(isRush('Within 2 weeks', undefined, now)).toBe(true);
     expect(isRush('Within 1 month', undefined, now)).toBe(false);
+  });
+});
+
+describe('exact quantities', () => {
+  const now = new Date('2026-01-01T00:00:00Z');
+  it('maps a typed number to its bracket for points and tags', () => {
+    expect(qtyBracket('120')).toBe('100 to 249');
+    expect(qtyBracket('1500')).toBe('1,000+');
+    expect(scoreLead({ quantity: '600', patchType: 'PVC', hasArtwork: false, deadline: 'Just exploring', now }).tags).toContain(TAGS.q500);
+    expect(scoreLead({ quantity: '600', patchType: 'PVC', hasArtwork: false, deadline: 'Just exploring', now }).score).toBe(
+      scoreLead({ quantity: '500 to 999', patchType: 'PVC', hasArtwork: false, deadline: 'Just exploring', now }).score,
+    );
   });
 });

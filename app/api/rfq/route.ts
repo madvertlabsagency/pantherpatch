@@ -87,7 +87,7 @@ export async function POST(req: Request) {
     backing: s.backing,
     deadline: s.deadline,
     deadline_date: s.deadline === 'Specific deadline' ? s.deadlineDate : null,
-    notes: s.notes || null,
+    notes: [`Patch placement: ${s.placement}`, s.notes].filter(Boolean).join('\n\n'),
     files: s.files,
     no_artwork: !hasArtwork,
     lead_score: score,
