@@ -43,7 +43,7 @@ export const STEP_ADVICE: Record<number, string[]> = {
   2: ['Keep quantity as tap ranges, never a typing box', 'Show "No minimum order" right above the options', 'Make Not sure yet the default suggestion'],
   3: ["Make I'm not sure yet, please recommend a size a big option instead of a small checkbox", 'Offer common sizes (2, 3, 4 inches) as one tap buttons', 'Consider making size optional'],
   4: ['Add a short picture or one line under each backing', 'Move Not sure to the first row', 'Consider making backing optional and asking on WhatsApp'],
-  5: ['Make "I need design help" as prominent as the upload box', 'Let people continue and send artwork later on WhatsApp', 'Move the email field to step 7 so this step is only about artwork'],
+  5: ['Make the upload box bigger and clearer on phones', 'Let people continue and send artwork later on WhatsApp', 'Move the email field to step 7 so this step is only about artwork'],
   6: ['Default to the most common deadline', 'Keep notes clearly optional', 'Remove the date picker unless Specific deadline is chosen'],
   7: ['Cut optional fields (business name) or move them below the button', 'Reassure next to the phone field that WhatsApp is only for the quote', 'Check the country code picker and phone errors on mobile'],
 };

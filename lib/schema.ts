@@ -59,7 +59,7 @@ export const submissionSchema = z
       ctx.addIssue({ code: 'custom', path: ['width'], message: "Enter a width and height in inches, or tick I'm not sure yet." });
     }
     if (!v.files.length && !v.noArtwork) {
-      ctx.addIssue({ code: 'custom', path: ['files'], message: "Upload your artwork, or tick I don't have artwork yet." });
+      ctx.addIssue({ code: 'custom', path: ['files'], message: 'Upload your logo or artwork.' });
     }
     if (v.deadline === 'Specific deadline' && !v.deadlineDate) {
       ctx.addIssue({ code: 'custom', path: ['deadlineDate'], message: 'Pick your deadline date.' });

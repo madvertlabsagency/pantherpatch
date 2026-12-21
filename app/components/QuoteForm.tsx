@@ -291,7 +291,7 @@ export default function QuoteForm() {
     if (step === 5) {
       if (files.some((x) => x.state === 'uploading')) return ['Wait for your files to finish uploading.', 'files'];
       // A file that failed to upload never blocks the lead: the customer sends it on WhatsApp after.
-      if (!files.length && !f.noArt) return ["Upload your artwork, or tick I don't have artwork yet.", 'files'];
+      if (!files.length) return ['Upload your logo or artwork to continue.', 'files'];
       if (!f.email.trim()) return ['Enter your email so we can send your quote and proof.', 'email'];
       if (!EMAIL_RE.test(f.email.trim())) return ['Check your email address, it looks incomplete.', 'email'];
     }
@@ -590,10 +590,6 @@ export default function QuoteForm() {
                 Your file did not upload in this app. No problem: tap Continue and finish your request. Right after, you can send your artwork to us on WhatsApp.
               </p>
             )}
-            <label className="chk" style={{ marginTop: 16 }}>
-              <input type="checkbox" checked={f.noArt} onChange={(e) => set('noArt', e.target.checked)} />
-              I don&apos;t have artwork yet, I need design help
-            </label>
             <label className="fld" style={{ marginTop: 14 }}>
               <span>Email, so we can send your quote and proof <span style={{ color: 'var(--red)' }}>*</span></span>
               <input className="inp" style={{ maxWidth: 440 }} type="email" required aria-required="true" autoComplete="email" placeholder="you@company.com" value={f.email} onChange={(e) => set('email', e.target.value)} {...inv('email')} />
