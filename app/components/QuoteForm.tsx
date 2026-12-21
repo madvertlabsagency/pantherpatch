@@ -544,7 +544,7 @@ export default function QuoteForm() {
         {f.step === 4 && (
           <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
             <legend className="hd h3">Choose your backing</legend>
-            <p className="hint">Sew on is included. Iron on is not offered on PVC or leather. Not sure? Pick Not sure and we will recommend one.</p>
+            <p className="hint">Sew on is included. Iron on is not offered on PVC. Not sure? Pick Not sure and we will recommend one.</p>
             <div className="ogrid back-grid">
               {backingsFor(f.type).map((b) => opt('backing', b.label, b.desc))}
             </div>
