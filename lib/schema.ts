@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BACKINGS, CONTACT_METHODS, DEADLINES, PATCH_TYPES } from './options';
+import { BACKINGS, CONTACT_METHODS, DEADLINES, NO_IRON_ON_TYPES, PATCH_TYPES } from './options';
 
 const label = <T extends readonly { label: string }[]>(arr: T) => arr.map((o) => o.label) as [string, ...string[]];
 
@@ -60,6 +60,9 @@ export const submissionSchema = z
     }
     if (!v.files.length && !v.noArtwork) {
       ctx.addIssue({ code: 'custom', path: ['files'], message: 'Upload your logo or artwork.' });
+    }
+    if (v.backing === 'Iron on' && NO_IRON_ON_TYPES.includes(v.patchType)) {
+      ctx.addIssue({ code: 'custom', path: ['backing'], message: 'PVC patches come with sew on or velcro backing. Choose one of those.' });
     }
     if (v.deadline === 'Specific deadline' && !v.deadlineDate) {
       ctx.addIssue({ code: 'custom', path: ['deadlineDate'], message: 'Pick your deadline date.' });

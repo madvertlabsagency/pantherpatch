@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Script from 'next/script';
-import { ARTWORK_EXTENSIONS, BUSINESS, BACKINGS, CONTACT_METHODS, DEADLINES, PATCH_TYPES, extOf, formatDeadline } from '@/lib/options';
+import { ARTWORK_EXTENSIONS, BUSINESS, CONTACT_METHODS, DEADLINES, NO_IRON_ON_TYPES, PATCH_TYPES, backingsFor, extOf, formatDeadline } from '@/lib/options';
 import { getAttribution, track, uuid } from '@/lib/track-client';
 import { fe, flush, funnelIds, noteStep } from '@/lib/funnel-client';
 import { DIAL_CODES, joinPhone, toE164 } from '@/lib/phone';
@@ -141,7 +141,9 @@ export default function QuoteForm() {
     (type: string, fromPage = false) => {
       setF((p) => {
         if (p.step === 1) fe('rfq_step_complete', 1, { ms: Date.now() - stepAt.current, patch_type: type });
-        return { ...p, type, step: p.step === 1 ? 2 : p.step };
+        // Switching to PVC clears an iron on backing chosen earlier, since PVC cannot have one.
+        const backing = p.backing === 'Iron on' && NO_IRON_ON_TYPES.includes(type) ? '' : p.backing;
+        return { ...p, type, backing, step: p.step === 1 ? 2 : p.step };
       });
       setErr('');
       if (!started.current) {
@@ -288,6 +290,7 @@ export default function QuoteForm() {
     }
     if (step === 3 && !f.sizeUnsure && (!(parseFloat(f.w) > 0) || !(parseFloat(f.h) > 0))) return ["Enter a width and height in inches, or tick I'm not sure yet.", 'w'];
     if (step === 4 && !f.backing) return ['Choose a backing, or pick Not sure.', 'backing'];
+    if (step === 4 && f.backing === 'Iron on' && NO_IRON_ON_TYPES.includes(f.type)) return ['PVC patches come with sew on or velcro backing. Choose one of those.', 'backing'];
     if (step === 5) {
       if (files.some((x) => x.state === 'uploading')) return ['Wait for your files to finish uploading.', 'files'];
       // A file that failed to upload never blocks the lead: the customer sends it on WhatsApp after.
@@ -543,7 +546,7 @@ export default function QuoteForm() {
             <legend className="hd h3">Choose your backing</legend>
             <p className="hint">Sew on is included. Iron on is not offered on PVC or leather. Not sure? Pick Not sure and we will recommend one.</p>
             <div className="ogrid back-grid">
-              {BACKINGS.map((b) => opt('backing', b.label, b.desc))}
+              {backingsFor(f.type).map((b) => opt('backing', b.label, b.desc))}
             </div>
           </fieldset>
         )}

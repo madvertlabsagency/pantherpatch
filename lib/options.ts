@@ -25,6 +25,12 @@ export const BACKINGS = [
   { label: 'Not sure', desc: 'We will recommend' },
 ] as const;
 
+// PVC patches are not made with an iron on backing: only sew on or velcro (plus Not sure).
+export const NO_IRON_ON_TYPES: readonly string[] = ['PVC', 'UV PVC'];
+export function backingsFor(patchType: string) {
+  return NO_IRON_ON_TYPES.includes(patchType) ? BACKINGS.filter((b) => b.label !== 'Iron on') : BACKINGS;
+}
+
 export const DEADLINES = ['ASAP', 'Within 2 weeks', 'Within 1 month', '1 to 2 months', 'Just exploring', 'Specific deadline'] as const;
 
 export const CONTACT_METHODS = ['WhatsApp', 'Phone', 'SMS', 'Email'] as const;
